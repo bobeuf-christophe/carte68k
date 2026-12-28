@@ -8,24 +8,6 @@ La carte associe un 68000 à 8 MHz, 64 Ko de ROM, 64 Ko de RAM, 8 LED, 7 interru
 
 ![Schéma bloc de la carte](docs/schema_bloc.png)
 
-Ordinateur\
-Vidéo VGA 640 × 480, 60 Hz\
-MC68000 · 8 MHz\
-Décodage · 74HC138\
-ROM 64 Ko · 2× 27C256\
-RAM 64 Ko · 2× 62256\
-E/S · LED, inter.\
-Oscillateur · 25,175 MHz\
-Compteurs · H 0–99, V 0–524\
-PROM timing · SST39SF010A\
-Registre · 74HC574, synchros\
-Multiplexeur · 4× 74HC157\
-SRAM vidéo · AS6C1008, 64 Ko\
-Décalage · 74HC166, pixels\
-Prise VGA · DE-15, 470 Ω\
-A1–A16, D0–D7\
-adresse vidéo
-
 Les compteurs H et V donnent une seule adresse vidéo. Elle sert à la fois à lire les synchros dans la PROM et les pixels dans la SRAM. Le processeur prend la place des compteurs pendant ses accès à la mémoire vidéo.
 
 ## Plan mémoire
