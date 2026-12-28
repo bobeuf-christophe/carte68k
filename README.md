@@ -59,6 +59,39 @@ U1 est un MC68000 en DIP-64 à 8 MHz (MC68000P8, ou MC68HC000 en CMOS). X1 est u
 
 Comme /HALT est relié à /RESET, il ne faut pas utiliser l’instruction RESET : elle redémarrerait le processeur.
 
+## 68000 en DIP-64 ou en PLCC-68
+
+La carte porte les deux empreintes côte à côte, câblées sur les mêmes pistes : on monte soit un 68000 en DIP-64, soit un 68000 en PLCC-68 sur son support. Jamais les deux à la fois. Le reste du schéma ne change pas, car les deux boîtiers ont les mêmes signaux.
+
+| Signaux | Broches DIP-64 | Broches PLCC-68 |
+| --- | --- | --- |
+| D4, D3, D2, D1, D0 | 1–5 | 1–5 |
+| /AS, /UDS, /LDS, R/W, /DTACK | 6–10 | 6–10 |
+| /BG, /BGACK, /BR | 11–13 | 11–13 |
+| VCC | 14, 49 | 14, 52 |
+| CLK | 15 | 15 |
+| GND | 16, 53 | 16, 17, 56, 57 |
+| /HALT, /RESET, /VMA, E, /VPA, /BERR | 17–22 | 19–24 |
+| /IPL2, /IPL1, /IPL0 | 23–25 | 25–27 |
+| FC2, FC1, FC0 | 26–28 | 28–30 |
+| A1–A20 | 29–48 | 32–51 |
+| A21, A22, A23 | 50–52 | 53–55 |
+| D15–D8 | 54–61 | 58–65 |
+| D7, D6, D5 | 62–64 | 66–68 |
+| Non connectées | — | 18, 31 |
+
+Règles de câblage :
+
+- Chaque signal relie la broche DIP et la broche PLCC de la même ligne du tableau. Les listes restent dans le même ordre : A1 = DIP 29 = PLCC 32, A2 = DIP 30 = PLCC 33, et ainsi de suite.
+- Les quatre masses (16, 17, 56, 57) et les deux VCC (14, 52) du PLCC sont toutes reliées. Un condensateur de 100 nF va au plus près de chaque paire VCC/GND des deux empreintes.
+- La broche 31 du PLCC reste en l’air : selon l’errata de Motorola, elle porte A0 sur les versions qui en ont une, comme le 68HC001.
+- La broche 1 du PLCC est au milieu d’un côté, et non dans un coin. Le support traversant porte un détrompeur : sur la sérigraphie, marquer « une seule puce » entre les deux empreintes.
+- À 8 MHz, les pistes en double ne posent pas de problème si les deux empreintes sont proches l’une de l’autre.
+
+Puces possibles en PLCC : MC68000FN8, FN10 ou FN12, ou MC68HC000FN8 à FN20 en CMOS, qui consomme beaucoup moins. Il faut ajouter à la nomenclature un support PLCC-68 traversant. Le quartz reste à 8 MHz quelle que soit la vitesse de la puce.
+
+Sources du brochage PLCC : [errata du manuel M68000 (NXP)](https://www.nxp.jp/docs/en/reference-manual/MC68000UMAD.pdf), qui corrige les broches 13, 14 et 31, et le symbole MC68000\_PLCC68 de l’adaptateur [Amiga-A600-68k-PLCC2DIP](https://github.com/LemaruX/Amiga-A600-68k-PLCC2DIP), dont le brochage DIP correspond à celui de ce document.
+
 ## ROM et RAM du programme
 
 Quatre circuits de 32 Ko forment deux mots de 16 bits. U2 (ROM) et U4 (RAM) sont la moitié haute, sur D8–D15, aux adresses paires. U3 (ROM) et U5 (RAM) sont la moitié basse, sur D0–D7, aux adresses impaires. Le 68000 n’a pas de broche A0 : sa ligne A1 va sur A0 des mémoires.
