@@ -1,0 +1,6 @@
+kicad/*.kicad_prl
+kicad/*-backups/
+kicad/fp-info-cache
+kicad/drc.rpt
+kicad/.sym_uuids.json
+__pycache__/

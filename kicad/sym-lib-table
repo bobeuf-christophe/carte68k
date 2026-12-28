@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name "carte68k")(type "KiCad")(uri "${KIPRJMOD}/carte68k.kicad_sym")(options "")(descr "Carte 68000"))
+)

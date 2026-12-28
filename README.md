@@ -378,4 +378,5 @@ outils/gen_vga_prom.py  génère rom/vga_timing.bin (à programmer dans U19)
 outils/sim_timing.py    simulation des compteurs et de la PROM (vérifie 525 lignes)
 logiciel/test_vga.s     programme de test 68000 (vasmm68k_mot -Fbin)
 rom/vga_timing.bin      contenu de la PROM de timing, 128 Ko
+kicad/                  projet KiCad : schéma, PCB 4 couches placé non routé (voir kicad/LISEZMOI.md)
 ```
