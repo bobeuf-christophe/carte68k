@@ -1,4 +1,5 @@
-import re, sys, netlist as NL
+import re, sys, importlib
+NL = importlib.import_module(sys.argv[2] if len(sys.argv) > 2 else "netlist")
 t = open(sys.argv[1], encoding="utf-8").read()
 got = {}
 for m in re.finditer(r'\(net \(code "?\d+"?\) \(name "((?:[^"\\]|\\.)*)"\)(.*?)\)\s*(?=\(net |\)\s*\)\s*$)', t, re.S):
@@ -6,6 +7,7 @@ for m in re.finditer(r'\(net \(code "?\d+"?\) \(name "((?:[^"\\]|\\.)*)"\)(.*?)\
     nodes = set(re.findall(r'\(node \(ref "([^"]+)"\) \(pin "([^"]+)"\)', m.group(2)))
     if name.startswith("unconnected-") or name.startswith("Net-("):
         continue
+    nodes = {n for n in nodes if not n[0].startswith("#")}
     got[name] = nodes
 want = {n: set(v) for n, v in NL.nets().items()}
 bad = 0

@@ -5,12 +5,17 @@ Un symbole rectangulaire par type de circuit, broches dans l'ordre physique
 (gauche : 1..n/2 de haut en bas, droite : la suite de bas en haut).
 Chaque broche reçoit une étiquette de net posée sur son extrémité.
 """
+import importlib
 import math
+import os
+import sys
 import uuid
-import netlist as NL
+
+NL = importlib.import_module(sys.argv[1] if len(sys.argv) > 1 else "netlist")
 
 G = 2.54
-OUT = "../carte68k.kicad_sch"
+OUT = sys.argv[2] if len(sys.argv) > 2 else "../carte68k.kicad_sch"
+ODIR = os.path.dirname(OUT)
 LIB = "carte68k"
 
 GROUP_TITLES = {
@@ -70,7 +75,7 @@ class Sym:
 
     def pin_type(self, num, net_hint=None):
         nm = self.pins[num]
-        if self.name in NL.POWER_OUT_SYMBOLS:
+        if self.name in getattr(NL, "POWER_OUT_SYMBOLS", ()):
             return "power_out"
         if nm in ("VCC", "GND"):
             return "power_in"
@@ -167,8 +172,8 @@ def build():
     for name in sorted(syms):
         lib.append("  " + syms[name].lib().replace(q(LIB + ":" + name), q(name), 1))
     lib.append(")")
-    open("../carte68k.kicad_sym", "w", encoding="utf-8").write("\n".join(lib) + "\n")
-    open("../sym-lib-table", "w").write('(sym_lib_table\n  (lib (name "carte68k")(type "KiCad")'
+    open(os.path.join(ODIR, "carte68k.kicad_sym"), "w", encoding="utf-8").write("\n".join(lib) + "\n")
+    open(os.path.join(ODIR, "sym-lib-table"), "w").write('(sym_lib_table\n  (lib (name "carte68k")(type "KiCad")'
                                         '(uri "${KIPRJMOD}/carte68k.kicad_sym")(options "")(descr "Carte 68000"))\n)\n')
     print("schéma :", OUT, len(NL.COMPONENTS), "symboles, hauteur utilisée %.0f mm" % (y + row_h))
 
@@ -176,14 +181,15 @@ def build():
 def instance(c, s, cx, cy, root):
     su = c.setdefault("uuid", u())
     pins = " ".join('(pin %s (uuid %s))' % (q(str(n)), u()) for n in sorted(s.pos))
-    return ('(symbol (lib_id %s) (at %s %s 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid %s)\n'
+    flag = "no" if c.get("virtual") else "yes"
+    return ('(symbol (lib_id %s) (at %s %s 0) (unit 1) (in_bom %s) (on_board %s) (dnp no) (uuid %s)\n'
             '    (property "Reference" %s (at %s %s 0) (effects (font (size 1.27 1.27))))\n'
             '    (property "Value" %s (at %s %s 0) (effects (font (size 1.27 1.27))))\n'
             '    (property "Footprint" %s (at %s %s 0) (effects (font (size 1.27 1.27)) hide))\n'
             '    (property "Datasheet" "~" (at %s %s 0) (effects (font (size 1.27 1.27)) hide))\n'
             '    %s\n'
             '    (instances (project "carte68k" (path "/%s" (reference %s) (unit 1)))))'
-            % (q(LIB + ":" + c["sym"]), fmt(cx), fmt(cy), su,
+            % (q(LIB + ":" + c["sym"]), fmt(cx), fmt(cy), flag, flag, su,
                q(c["ref"]), fmt(cx), fmt(cy - s.body_top - 1.27),
                q(c["value"]), fmt(cx), fmt(cy - s.body_bot + 1.27),
                q(c["fp"]), fmt(cx), fmt(cy), fmt(cx), fmt(cy),
@@ -193,4 +199,4 @@ def instance(c, s, cx, cy, root):
 if __name__ == "__main__":
     import json
     build()
-    json.dump({c["ref"]: c["uuid"] for c in NL.COMPONENTS}, open("../.sym_uuids.json", "w"))
+    json.dump({c["ref"]: c["uuid"] for c in NL.COMPONENTS}, open(os.path.join(ODIR, ".sym_uuids.json"), "w"))

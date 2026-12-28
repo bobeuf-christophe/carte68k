@@ -4,3 +4,7 @@ kicad/fp-info-cache
 kicad/drc.rpt
 kicad/.sym_uuids.json
 __pycache__/
+kicad_cms/*.kicad_prl
+kicad_cms/drc.rpt
+kicad_cms/.sym_uuids.json
+kicad_cms/*-backups/
