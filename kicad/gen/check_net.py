@@ -3,7 +3,7 @@ NL = importlib.import_module(sys.argv[2] if len(sys.argv) > 2 else "netlist")
 t = open(sys.argv[1], encoding="utf-8").read()
 got = {}
 for m in re.finditer(r'\(net \(code "?\d+"?\) \(name "((?:[^"\\]|\\.)*)"\)(.*?)\)\s*(?=\(net |\)\s*\)\s*$)', t, re.S):
-    name = m.group(1).lstrip("/").replace("{slash}", "/")
+    name = m.group(1).split("/")[-1].replace("{slash}", "/")
     nodes = set(re.findall(r'\(node \(ref "([^"]+)"\) \(pin "([^"]+)"\)', m.group(2)))
     if name.startswith("unconnected-") or name.startswith("Net-("):
         continue

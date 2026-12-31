@@ -12,6 +12,14 @@ Projet KiCad 7 (s'ouvre aussi dans KiCad 8 et 9). Le schéma et le PCB sont gén
 | `carte68k_schema.pdf`, `carte68k_pcb.png` | Aperçus |
 | `gen/` | Générateurs : `netlist.py`, `gen_sch.py`, `gen_pcb.py`, `check_net.py` |
 
+## Schéma câblé (v0.2)
+Le schéma est réparti sur 5 feuilles, ouvertes depuis la feuille racine `carte68k.kicad_sch` :
+`cpu_memoire`, `decodage_es`, `video_timing`, `video_memoire`, `alimentation`.
+Chaque broche est reliée par un fil à la ligne de son signal, dans le canal sous les composants.
+Les bus (A1-A23, D0-D15, VA0-VA16, MA0-MA15, VD0-VD7, T0-T7) forment des faisceaux de lignes parallèles,
+avec leur nom à gauche. Un signal présent sur plusieurs feuilles porte une étiquette globale.
+Générateur : `gen/gen_sch_wired.py`. Netlist vérifié identique à la source : 166 nets, 0 écart.
+
 ## Vérifications faites
 - Le netlist exporté du schéma par `kicad-cli` est identique à `netlist.py` : 166 nets, 0 écart.
 - Les 781 pastilles du PCB portent le net attendu.

@@ -14,7 +14,7 @@ FPDIR = "/usr/share/kicad/footprints/%s.pretty"
 OUT = "../carte68k.kicad_pcb"
 MM = pcbnew.FromMM
 
-uuids = json.load(open("../.sym_uuids.json"))
+paths = json.load(open("../.sym_paths.json"))
 board = pcbnew.BOARD()
 board.SetCopperLayerCount(4)
 
@@ -55,7 +55,7 @@ def load(c):
     fp.SetFPID(pcbnew.LIB_ID(lib, name))
     fp.SetReference(c["ref"])
     fp.SetValue(c["value"])
-    fp.SetPath(pcbnew.KIID_PATH("/" + uuids[c["ref"]]))
+    fp.SetPath(pcbnew.KIID_PATH(paths[c["ref"]]))
     for pad in fp.Pads():
         num = pad.GetNumber()
         if num == "":

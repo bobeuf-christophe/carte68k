@@ -8,3 +8,5 @@ kicad_cms/*.kicad_prl
 kicad_cms/drc.rpt
 kicad_cms/.sym_uuids.json
 kicad_cms/*-backups/
+kicad/.sym_paths.json
+kicad_cms/.sym_paths.json

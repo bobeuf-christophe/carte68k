@@ -11,6 +11,14 @@ Le PCB est placé sur les deux faces mais **pas routé**.
 | `carte68k_cms_dessus.png`, `carte68k_cms_dessous.png` | Placement face avant, face arrière (vue en miroir) |
 | `../kicad/gen/netlist_cms.py`, `gen_pcb_cms.py` | Générateurs |
 
+## Schéma câblé (v0.2)
+Le schéma est réparti sur 5 feuilles, ouvertes depuis la feuille racine `carte68k_cms.kicad_sch` :
+`cpu_memoire`, `decodage_es`, `video_timing`, `video_memoire`, `alimentation`.
+Chaque broche est reliée par un fil à la ligne de son signal, dans le canal sous les composants.
+Les bus (A1-A23, D0-D15, VA0-VA16, MA0-MA15, VD0-VD7, T0-T7) forment des faisceaux de lignes parallèles,
+avec leur nom à gauche. Un signal présent sur plusieurs feuilles porte une étiquette globale.
+Générateur : `gen/gen_sch_wired.py`. Netlist vérifié identique à la source : 166 nets, 0 écart.
+
 ## Boîtiers
 | Fonction | Composant | Boîtier |
 | --- | --- | --- |

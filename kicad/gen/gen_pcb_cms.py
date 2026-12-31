@@ -15,7 +15,7 @@ OUT = "../../kicad_cms/carte68k_cms.kicad_pcb"
 MM = pcbnew.FromMM
 GAPX, GAPY = MM(3.0), MM(3.5)
 
-uuids = json.load(open("../../kicad_cms/.sym_uuids.json"))
+paths = json.load(open("../../kicad_cms/.sym_paths.json"))
 board = pcbnew.BOARD()
 board.SetCopperLayerCount(4)
 
@@ -41,7 +41,7 @@ for ref, c in comp.items():
     fp.SetFPID(pcbnew.LIB_ID(lib, name))
     fp.SetReference(ref)
     fp.SetValue(c["value"])
-    fp.SetPath(pcbnew.KIID_PATH("/" + uuids[ref]))
+    fp.SetPath(pcbnew.KIID_PATH(paths[ref]))
     for pad in fp.Pads():
         num = pad.GetNumber()
         if num == "":
