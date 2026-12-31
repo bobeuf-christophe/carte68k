@@ -94,7 +94,7 @@ SMD_FP = {
 base = {c["ref"]: c for c in BASE.COMPONENTS}
 for ref in ("U6", "U7", "U8", "U9", "U10", "U11"):
     c = base[ref]
-    add(ref, c["sym"], c["value"], SMD_FP[ref], "glue" if ref < "U10" else "io", c["nets"])
+    add(ref, c["sym"], c["value"], SMD_FP[ref], "glue" if ref in ("U6", "U7", "U8", "U9") else "io", c["nets"])
 for i in range(8):
     add("R%d" % (20 + i), "R", "330", R0603, "io", base["R%d" % (20 + i)]["nets"])
     add("D%d" % (1 + i), "LED", "LED %d" % i, "LED_SMD:LED_0603_1608Metric", "io", base["D%d" % (1 + i)]["nets"])

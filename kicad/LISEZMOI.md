@@ -12,13 +12,18 @@ Projet KiCad 7 (s'ouvre aussi dans KiCad 8 et 9). Le schéma et le PCB sont gén
 | `carte68k_schema.pdf`, `carte68k_pcb.png` | Aperçus |
 | `gen/` | Générateurs : `netlist.py`, `gen_sch.py`, `gen_pcb.py`, `check_net.py` |
 
-## Schéma câblé (v0.2)
-Le schéma est réparti sur 5 feuilles, ouvertes depuis la feuille racine `carte68k.kicad_sch` :
-`cpu_memoire`, `decodage_es`, `video_timing`, `video_memoire`, `alimentation`.
-Chaque broche est reliée par un fil à la ligne de son signal, dans le canal sous les composants.
-Les bus (A1-A23, D0-D15, VA0-VA16, MA0-MA15, VD0-VD7, T0-T7) forment des faisceaux de lignes parallèles,
-avec leur nom à gauche. Un signal présent sur plusieurs feuilles porte une étiquette globale.
-Générateur : `gen/gen_sch_wired.py`. Netlist vérifié identique à la source : 166 nets, 0 écart.
+## Schéma câblé, symboles standard KiCad (v0.3)
+Le schéma utilise les symboles de la bibliothèque standard de KiCad : portes logiques dessinées
+(chaque 74HC32, 74HC08, 74HC04, 74HC21, 74AC10 est découpé en portes A, B, C... plus une unité
+d'alimentation), 74xx, 27C256, SST39SF010, 62256, 628128, 68000, oscillateurs, connecteurs.
+Seuls le DS1813 et la flash en TSOP-32 gardent un symbole du projet (`carte68k.kicad_sym`).
+
+Il est réparti sur 8 feuilles ouvertes depuis la feuille racine `carte68k.kicad_sch` :
+`processeur`, `memoire`, `decodage`, `entrees_sorties`, `video_timing`, `video_memoire`,
+`sortie_vga`, `alimentation`. Chaque broche est reliée par un fil à la ligne de son signal ;
+les bus (A, D, VA, MA, VD, T) forment des faisceaux de lignes parallèles, nommées à gauche.
+Un signal présent sur plusieurs feuilles porte une étiquette globale.
+Générateur : `gen/gen_sch_std.py`. Netlist vérifié identique à la source : 166 nets, 0 écart.
 
 ## Vérifications faites
 - Le netlist exporté du schéma par `kicad-cli` est identique à `netlist.py` : 166 nets, 0 écart.
