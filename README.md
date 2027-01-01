@@ -1,12 +1,12 @@
 # Carte d’étude 68000 avec sortie VGA en logique TTL
 
-28 décembre 2026
+28 décembre 2026 (mis à jour le 1er janvier 2027)
 
 ## Vue d’ensemble
 
 La carte associe un 68000 à 8 MHz, 64 Ko de ROM, 64 Ko de RAM, 8 LED, 7 interrupteurs et une sortie VGA 640 × 480 monochrome à 60 Hz. La vidéo est entièrement en logique 74HC/74AC, sans FPGA ni microcontrôleur. La carte compte 28 circuits intégrés.
 
-![Schéma bloc de la carte](docs/schema_bloc.png)
+![Les mêmes compteurs adressent la PROM de timing et la mémoire vidéo](docs/schema_bloc.png)
 
 Les compteurs H et V donnent une seule adresse vidéo. Elle sert à la fois à lire les synchros dans la PROM et les pixels dans la SRAM. Le processeur prend la place des compteurs pendant ses accès à la mémoire vidéo.
 
@@ -176,6 +176,34 @@ La carte affiche une image monochrome de 640 × 480 pixels à 60 Hz, le mode VGA
 **Décalage d’un octet.** L’octet de la colonne c est lu pendant que le compteur vaut c, puis affiché pendant que le compteur vaut c + 1. Les sorties du 574 ont exactement le même retard, donc l’image et les synchros restent alignées.
 
 **Partage avec le processeur.** Quatre 74HC157 choisissent l’adresse de la SRAM. Au repos, ils prennent l’adresse vidéo. Quand /Y4 passe à 0, ils prennent A1–A16 du 68000, et un 74HC245 relie la SRAM à D0–D7. Le processeur n’attend jamais. En contrepartie, l’affichage montre quelques pixels parasites pendant ses accès, comme la « neige » des premières cartes CGA. Pour l’éviter, on écrit pendant que VBL vaut 1.
+
+## Sortie VGA : fonctionnement en schémas
+
+La vidéo tient en trois rythmes emboîtés : le pixel (39,7 ns), l’octet de 8 pixels (317,8 ns) et la ligne de 100 octets (31,78 µs). Le schéma montre qui fabrique quoi, puis les chronogrammes montrent les signaux à chacune de ces échelles.
+
+### Le chemin du signal
+
+![Les compteurs H et V adressent à la fois la PROM des synchros et la SRAM des pixels](docs/video_chemin.png)
+
+En haut, les compteurs lisent la PROM, dont le registre tire les synchros et VIS. En bas, les mêmes compteurs lisent la SRAM, octet par octet : le 74HC166 envoie les 8 pixels un par un, et la porte ET les éteint hors de la zone visible. Quand le 68000 accède à la mémoire vidéo (/Y4 à 0), les multiplexeurs prennent son adresse A1–A16 et le 74HC245 relie ses données.
+
+### Un octet, pixel par pixel
+
+![Le 74HC166 charge un octet quand /PE vaut 0, au front qui termine chaque groupe de 8 pixels](docs/video_chrono_octet.png)
+
+Le compteur U13 avance à chaque pixel. Au 8e pixel (DOT = 7), /PE passe à 0 : au front suivant, le 74HC166 prend l’octet que la SRAM présente depuis environ 95 ns, et CHCLK fait avancer le compteur H. La SRAM a donc presque tout l’octet suivant, 8 × 39,7 = 318 ns, pour lire la nouvelle adresse.
+
+### Une ligne
+
+![Une ligne dure 100 octets, soit 31,78 µs : 80 visibles, puis 20 de retour dont 12 de synchro](docs/video_chrono_ligne.png)
+
+Pendant les 80 premiers octets, VIS vaut 1 et les pixels sortent. Pendant les 20 suivants, la sortie reste noire : l’écran ramène son spot à gauche, guidé par l’impulsion de /HSYNC. Le compteur H est remis à 0 par /HCLR juste après le 100e octet.
+
+### Une image
+
+![Une image dure 525 lignes, 16,68 ms](docs/video_chrono_image.png)
+
+Le compteur de lignes avance à chaque /HSYNC. Après 480 lignes visibles, VBL passe à 1, puis /VSYNC renvoie le spot en haut de l’écran pendant 2 lignes. VBL est le bon moment pour dessiner : c’est pour cela qu’il arrive sur le bit 7 du port d’entrée.
 
 ## Sortie VGA : connexions broche par broche
 
@@ -374,6 +402,7 @@ Le schéma n’a pas encore été monté. Seuls le contenu de la PROM et l’enc
 ```
 README.md               cette documentation
 docs/schema_bloc.png    schéma bloc
+docs/video_*.png        chemin du signal vidéo et chronogrammes (octet, ligne, image)
 outils/gen_vga_prom.py  génère rom/vga_timing.bin (à programmer dans U19)
 outils/sim_timing.py    simulation des compteurs et de la PROM (vérifie 525 lignes)
 logiciel/test_vga.s     programme de test 68000 (vasmm68k_mot -Fbin)
